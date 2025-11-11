@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: myapp_app
+    volumes:
+      - ./src/delvira:/var/www/html
+    networks:
+      - mynet
+    depends_on:
+      - db
+
+  web:
+    image: nginx:stable
+    container_name: myapp_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src/delvira:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - mynet
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    container_name: myapp_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: myapp
+      MYSQL_USER: myappuser
+      MYSQL_PASSWORD: secret
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - mynet
+
+volumes:
+  db_data:
+
+networks:
+  mynet:
+    driver: bridge
